@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RD Tablet - ISOBAR Final</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --input-bg: #2c2c2c;
+            --text: #e0e0e0;
+            --primary: #007bff;
+            --danger: #cf3341;
+            --warning: #ffcc00;
+            --success: #28a745;
+            --border: #444;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 10px;
+            padding-bottom: 100px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 15px;
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: 20px;
+        }
+        .header h1 { margin: 0; font-size: 1.5rem; text-transform: uppercase; color: var(--primary); letter-spacing: 1px;}
+        .header p { margin: 5px 0 0 0; color: #777; font-size: 0.8rem; }
+
+        .container { max-width: 800px; margin: 0 auto; }
+
+        /* Card Design */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .card-head {
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #888;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            display: flex; justify-content: space-between;
+        }
+        .card-label { color: var(--primary); font-size: 1.1rem; }
+
+        /* Inputs */
+        label { display: block; margin-top: 10px; font-size: 0.8rem; color: #aaa; font-weight: 600; }
+        
+        /* Status Badges über den Werten */
+        .status-badge { float: right; font-weight: bold; font-size: 0.8rem; text-transform: uppercase; }
+        .st-red { color: var(--danger); animation: blink 2s infinite; }
+        .st-orange { color: var(--warning); }
+        .st-green { color: var(--success); }
+        
+        @keyframes blink { 0% {opacity: 1;} 50% {opacity: 0.5;} 100% {opacity: 1;} }
+
+        input, select, textarea {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid #555;
+            color: white;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 5px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        select:focus, input:focus, textarea:focus { border-color: var(--primary); outline: none; background: #333; }
+
+        /* Grid Layouts */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .grid-med { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+
+        /* Buttons & Lists */
+        .btn-add {
+            width: 100%; padding: 10px; border: none; font-weight: bold; cursor: pointer; margin-top: 10px; border-radius: 4px;
+            background: #444; color: white; transition: 0.2s;
+        }
+        .btn-add:hover { background: var(--primary); }
+
+        .list-container { list-style: none; padding: 0; margin-top: 10px; }
+        .list-item {
+            background: #252525; padding: 10px; margin-bottom: 5px; border-radius: 4px;
+            display: flex; justify-content: space-between; align-items: center; border-left: 3px solid #555;
+        }
+        .list-x { border-left-color: var(--danger); }
+        .list-med { border-left-color: var(--primary); }
+
+        .btn-del { background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; }
+
+        /* GCS Display */
+        .gcs-display { 
+            text-align: center; font-size: 1.5rem; font-weight: bold; 
+            margin-top: 15px; padding: 10px; background: #252525; border-radius: 4px; border: 1px solid #444;
+        }
+
+        /* PDF Button */
+        .btn-pdf {
+            width: 100%; padding: 18px; background: var(--success); color: white;
+            font-size: 1.2rem; font-weight: bold; border: none; border-radius: 6px;
+            cursor: pointer; margin-top: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .btn-pdf:hover { background: #218838; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Digitales Übergabeprotokoll</h1>
+        <p>Rettungsdienst Dokumentation</p>
+    </div>
+
+    <!-- I - IDENTIFICATION -->
+    <div class="card">
+        <div class="card-head"><span class="card-label">I</span> Identifikation</div>
+        <div class="grid-2">
+            <div><label>Name</label><input type="text" id="name" placeholder="Patientenname"></div>
+            <div><label>Alter</label><input type="text" id="age" placeholder="Jahre"></div>
+        </div>
+        <div class="grid-2">
+            <div><label>Geschlecht</label><select id="gender"><option>Männlich</option><option>Weiblich</option><option>Divers</option></select></div>
+            <div><label>Rettungsmittel</label><input type="text" id="unit" placeholder="z.B. RTW 1"></div>
+        </div>
+    </div>
+
+    <!-- S - SITUATION -->
+    <div class="card">
+        <div class="card-head"><span class="card-label">S</span> Situation & Ereignis</div>
+        <label>Einsatzgrund (Szenario)</label>
+        <select id="scenario">
+            <option value="">-- Auswählen --</option>
+            <optgroup label="Internistisch">
+                <option value="ACS / Thoraxschmerz">ACS / Herzinfarkt</option>
+                <option value="Atemnot / Dyspnoe">Atemnot / Dyspnoe</option>
+                <option value="Bewusstlosigkeit">Bewusstlosigkeit</option>
+                <option value="Krampfanfall">Krampfanfall</option>
+                <option value="Apoplex">Apoplex / Schlaganfall</option>
+                <option value="Hypoglykämie">Hypoglykämie</option>
+            </optgroup>
+            <optgroup label="Trauma">
+                <option value="Verkehrsunfall">Verkehrsunfall</option>
+                <option value="Sturz">Sturz aus Höhe</option>
+                <option value="SHT">Schädel-Hirn-Trauma</option>
+                <option value="Fraktur">Fraktur / Trauma</option>
+                <option value="Schuss/Stich">Schuss-/Stichverletzung</option>
+            </optgroup>
+            <optgroup label="Kritisch">
+                <option value="Reanimation">Reanimation</option>
+                <option value="Polytrauma">Polytrauma</option>
+                <option value="Schock">Schock (Unklar)</option>
+            </optgroup>
+        </select>
+        
+        <label>Genauer Hergang (Freitext)</label>
+        <textarea id="situation_details" placeholder="Was ist passiert? Wann? Wie?"></textarea>
+    </div>
+
+    <!-- X - CUSTOM BLEEDING -->
+    <div class="card" style="border-left: 4px solid var(--danger);">
+        <div class="card-head" style="color:var(--danger)"><span class="card-label" style="color:var(--danger)">c/X</span> Kritische Blutungen</div>
+        <div class="grid-2">
+            <div><label>Ort (Manuell)</label><input type="text" id="x_loc" placeholder="z.B. Hals"></div>
+            <div><label>Problem (Manuell)</label><input type="text" id="x_type" placeholder="z.B. Spritzend"></div>
+        </div>
+        <button type="button" class="btn-add" onclick="addX()">+ Problem hinzufügen</button>
+        <ul id="list_x" class="list-container"></ul>
+    </div>
+
+    <!-- O - VITALWERTE -->
+    <div class="card">
+        <div class="card-head"><span class="card-label">O</span> Vitalwerte (Observation)</div>
+        
+        <!-- A & B -->
+        <div class="grid-2">
+            <div>
+                <label>Atemwege <span id="s_air" class="status-badge"></span></label>
+                <select id="airway" onchange="checkVitals()">
+                    <option value="Frei">Frei</option>
+                    <option value="Verlegt">Verlegt</option>
+                    <option value="Gefährdet">Gefährdet</option>
+                    <option value="Gesichert (Tubus)">Gesichert (Tubus)</option>
+                    <option value="Gesichert (SGA)">Gesichert (Larynxtubus/Maske)</option>
+                </select>
+            </div>
+            <div>
+                <label>SpO2 (%) <span id="s_spo2" class="status-badge"></span></label>
+                <input type="number" id="spo2" placeholder="98" oninput="checkVitals()">
+            </div>
+        </div>
+
+        <!-- C -->
+        <div class="grid-3">
+            <div>
+                <label>Puls (/min) <span id="s_pulse" class="status-badge"></span></label>
+                <input type="number" id="pulse" placeholder="80" oninput="checkVitals()">
+            </div>
+            <div>
+                <label>RR Systole <span id="s_rr" class="status-badge"></span></label>
+                <input type="number" id="rr_sys" placeholder="120" oninput="checkVitals()">
+            </div>
+            <div>
+                <label>RR Diastole</label>
+                <input type="number" id="rr_dia" placeholder="80">
+            </div>
+        </div>
+
+        <!-- D - GCS -->
+        <label style="margin-top:20px; border-top:1px dashed #444; padding-top:10px;">Neurologie (GCS)</label>
+        <div class="grid-3">
+            <div><label>Augen</label><select id="g_e" onchange="calcGCS()"><option value="4">4 Spontan</option><option value="3">3 Ansprache</option><option value="2">2 Schmerz</option><option value="1">1 Keine</option></select></div>
+            <div><label>Verbal</label><select id="g_v" onchange="calcGCS()"><option value="5">5 Orientiert</option><option value="4">4 Verwirrt</option><option value="3">3 Wörter</option><option value="2">2 Laute</option><option value="1">1 Keine</option></select></div>
+            <div><label>Motorik</label><select id="g_m" onchange="calcGCS()"><option value="6">6 Befolgt</option><option value="5">5 Gezielt</option><option value="4">4 Ungezielt</option><option value="3">3 Beuge</option><option value="2">2 Streck</option><option value="1">1 Keine</option></select></div>
+        </div>
+        
+        <div class="gcs-display" id="gcs_result" style="color:var(--primary)">GCS: 15</div>
+
+        <label>Pupillen</label>
+        <select id="pupils">
+            <option>Isokor / Lichtreagibel</option>
+            <option>Anisokor (Ungleich)</option>
+            <option>Miosis (Eng)</option>
+            <option>Mydriasis (Weit)</option>
+            <option>Entrundet</option>
+        </select>
+    </div>
+
+    <!-- B - BACKGROUND -->
+    <div class="card">
+        <div class="card-head"><span class="card-label">B</span> Background (SAMPLER)</div>
+        <label>Anamnese / Vorerkrankungen / Allergien</label>
+        <textarea id="history" placeholder="Hypertonie, Diabetes, KHK, Allergien..."></textarea>
+    </div>
+
+    <!-- A - MEDIKAMENTE -->
+    <div class="card">
+        <div class="card-head"><span class="card-label">A</span> Agreed Plan / Medikamente</div>
+        
+        <label>Medikamentengabe (Manuell)</label>
+        <div class="grid-med">
+            <input type="text" id="med_name" placeholder="Name (z.B. Adrenalin)">
+            <input type="text" id="med_dose" placeholder="Dosis (z.B. 1mg)">
+            <select id="med_via">
+                <option value="i.v.">i.v.</option>
+                <option value="i.o.">i.o.</option>
+                <option value="i.m.">i.m.</option>
+                <option value="p.o.">p.o.</option>
+                <option value="Nebul">Inhalativ</option>
+                <option value="nasal">Nasal</option>
+            </select>
+        </div>
+        <button type="button" class="btn-add" style="background:#555;" onclick="addMed()">+ Medikament loggen</button>
+        <ul id="list_meds" class="list-container"></ul>
+
+        <label style="margin-top:15px;">Sonstige Maßnahmen (Freitext)</label>
+        <textarea id="actions" placeholder="Zugang, Schienung, Lagerung, Beatmung..."></textarea>
+    </div>
+
+    <!-- R - RECOMMENDATION -->
+    <div class="card">
+        <div class="card-head"><span class="card-label">R</span> Recommendation / Ziel</div>
+        <div class="grid-2">
+            <div>
+                <label>Priorität (Auto)</label>
+                <select id="prio" disabled style="font-weight:bold; opacity:1;">
+                    <option value="Grün" style="color:#28a745">Grün (Stabil)</option>
+                    <option value="Gelb" style="color:#ffcc00">Gelb (Dringlich)</option>
+                    <option value="Rot" style="color:#cf3341">Rot (Kritisch)</option>
+                </select>
+            </div>
+            <div>
+                <label>Zielabteilung</label>
+                <input type="text" id="dest" placeholder="z.B. Schockraum, Kardiologie">
+            </div>
+        </div>
+    </div>
+
+    <button type="button" class="btn-pdf" onclick="generatePDF()">📄 PDF PROTOKOLL ERSTELLEN</button>
+</div>
+
+<script>
+    // Daten Speicher
+    let xProblems = [];
+    let meds = [];
+
+    // --- FUNKTIONEN: X ---
+    function addX() {
+        const loc = document.getElementById('x_loc').value;
+        const type = document.getElementById('x_type').value;
+        if(!loc) return;
+        xProblems.push({loc, type, id: Date.now()});
+        document.getElementById('x_loc').value = "";
+        document.getElementById('x_type').value = "";
+        renderX(); checkVitals();
+    }
+    function renderX() {
+        const ul = document.getElementById('list_x'); ul.innerHTML = "";
+        xProblems.forEach(x => {
+            const li = document.createElement('li');
+            li.className = "list-item list-x";
+            li.innerHTML = `<span><b>${x.loc}</b>: ${x.type}</span> <button class="btn-del" onclick="delX(${x.id})">×</button>`;
+            ul.appendChild(li);
+        });
+    }
+    function delX(id) { xProblems = xProblems.filter(x => x.id !== id); renderX(); checkVitals(); }
+
+    // --- FUNKTIONEN: Meds ---
+    function addMed() {
+        const name = document.getElementById('med_name').value;
+        const dose = document.getElementById('med_dose').value;
+        const via = document.getElementById('med_via').value;
+        if(!name) return;
+        meds.push({name, dose, via, id: Date.now()});
+        document.getElementById('med_name').value = "";
+        document.getElementById('med_dose').value = "";
+        renderMeds();
+    }
+    function renderMeds() {
+        const ul = document.getElementById('list_meds'); ul.innerHTML = "";
+        meds.forEach(m => {
+            const li = document.createElement('li');
+            li.className = "list-item list-med";
+            li.innerHTML = `<span><b>${m.name}</b> ${m.dose} (${m.via})</span> <button class="btn-del" onclick="delMed(${m.id})">×</button>`;
+            ul.appendChild(li);
+        });
+    }
+    function delMed(id) { meds = meds.filter(m => m.id !== id); renderMeds(); }
+
+    // --- GCS ---
+    function calcGCS() {
+        const s = parseInt(document.getElementById('g_e').value) + parseInt(document.getElementById('g_v').value) + parseInt(document.getElementById('g_m').value);
+        const d = document.getElementById('gcs_result');
+        d.innerText = "GCS: " + s;
+        d.style.color = (s<9)?"var(--danger)":((s<14)?"var(--warning)":"var(--primary)");
+        checkVitals();
+    }
+
+    // --- LOGIK & STATUS ---
+    function checkVitals() {
+        let p = "Grün";
+        const setSt = (id, txt, col) => { const el = document.getElementById(id); el.innerText = txt; el.className = "status-badge " + col; };
+
+        const pulse = parseInt(document.getElementById('pulse').value);
+        if(pulse) {
+            if(pulse<40||pulse>160) { setSt('s_pulse','KRITISCH','st-red'); p="Rot"; }
+            else if(pulse<50) { setSt('s_pulse','BRADYKARDIE','st-orange'); if(p!="Rot") p="Gelb"; }
+            else if(pulse>100) { setSt('s_pulse','TACHYKARDIE','st-orange'); if(p!="Rot") p="Gelb"; }
+            else setSt('s_pulse','','');
+        } else setSt('s_pulse','','');
+
+        const spo2 = parseInt(document.getElementById('spo2').value);
+        if(spo2) {
+            if(spo2<85) { setSt('s_spo2','HYPOXIE','st-red'); p="Rot"; }
+            else if(spo2<92) { setSt('s_spo2','NIEDRIG','st-orange'); if(p!="Rot") p="Gelb"; }
+            else setSt('s_spo2','','');
+        } else setSt('s_spo2','','');
+
+        const sys = parseInt(document.getElementById('rr_sys').value);
+        if(sys) {
+            if(sys<90) { setSt('s_rr','HYPOTONIE','st-red'); p="Rot"; }
+            else if(sys>180) { setSt('s_rr','HYPERTONIE','st-orange'); if(p!="Rot") p="Gelb"; }
+            else setSt('s_rr','','');
+        } else setSt('s_rr','','');
+
+        if(xProblems.length > 0) p="Rot";
+        const gcsT = document.getElementById('gcs_result').innerText;
+        if(gcsT.includes("GCS: 3") || gcsT.includes("8")) p="Rot";
+
+        const pSel = document.getElementById('prio'); pSel.value = p;
+        pSel.style.color = (p==="Rot")?"var(--danger)":((p==="Gelb")?"var(--warning)":"var(--success)");
+    }
+
+    // --- PDF GENERATOR (STRUKTURIERT) ---
+    async function generatePDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const v = (id) => document.getElementById(id).value;
+
+        // Header
+        doc.setFillColor(30, 30, 30);
+        doc.rect(0, 0, 210, 35, 'F');
+        doc.setTextColor(255);
+        doc.setFontSize(22); doc.text("NOTFALLPROTOKOLL", 105, 18, null, null, "center");
+        doc.setFontSize(10); doc.text("ISOBAR STRUKTUR", 105, 26, null, null, "center");
+
+        let y = 45;
+        doc.setTextColor(0);
+
+        // Helper für Sektionen
+        const addSec = (label, content, isAlert=false) => {
+            if(y > 270) { doc.addPage(); y=20; }
+            
+            // Balken
+            doc.setFillColor(isAlert ? 220 : 235);
+            if(isAlert) doc.setFillColor(255, 200, 200); // Rötlich für X
+            
+            doc.rect(15, y-6, 180, 8, 'F');
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(11);
+            doc.setTextColor(0);
+            doc.text(label, 17, y);
+            
+            y+=7;
+            doc.setFont("helvetica", "normal");
+            const lines = doc.splitTextToSize(content || "---", 170);
+            doc.text(lines, 17, y);
+            y += (lines.length * 6) + 8;
+        };
+
+        // 1. I - Identification
+        const ident = `Name: ${v('name')} (${v('age')})\nGeschlecht: ${v('gender')}\nRettungsmittel: ${v('unit')}`;
+        addSec("I - IDENTIFIKATION", ident);
+
+        // 2. S - Situation
+        const sit = `Einsatzgrund: ${v('scenario')}\n\nDetails:\n${v('situation_details')}`;
+        addSec("S - SITUATION", sit);
+
+        // 3. X - Critical Bleeding (Optional)
+        if(xProblems.length > 0) {
+            const xTxt = xProblems.map(x => `[!] ${x.loc}: ${x.type}`).join("\n");
+            addSec("c / X - KRITISCHE PROBLEME", xTxt, true);
+        } else {
+            addSec("c / X - KRITISCHE PROBLEME", "Keine.");
+        }
+
+        // 4. O - Observation
+        const rr = `${v('rr_sys')} / ${v('rr_dia')} mmHg`;
+        const vitals = `Atemwege: ${v('airway')}
+SpO2: ${v('spo2')}%
+Puls: ${v('pulse')}/min
+Blutdruck: ${rr}
+GCS: ${document.getElementById('gcs_result').innerText}
+Pupillen: ${v('pupils')}`;
+        addSec("O - VITALWERTE (ABCDE)", vitals);
+
+        // 5. B - Background
+        addSec("B - BACKGROUND (ANAMNESE)", v('history'));
+
+        // 6. A - Action (Meds + Text)
+        let act = "";
+        if(meds.length > 0) {
+            act += "MEDIKAMENTE:\n";
+            act += meds.map(m => `• ${m.name} ${m.dose} (${m.via})`).join("\n");
+            act += "\n\n";
+        }
+        act += "MAẞNAHMEN:\n" + v('actions');
+        addSec("A - AGREED PLAN (MAẞNAHMEN)", act);
+
+        // 7. R - Recommendation
+        addSec("R - RECOMMENDATION (ZIEL)", `PRIORITÄT: ${v('prio')}\nZIELABTEILUNG: ${v('dest')}`);
+
+        // Footer Time
+        doc.setFontSize(8);
+        doc.setTextColor(150);
+        doc.text(`Erstellt am: ${new Date().toLocaleString()}`, 15, 290);
+
+        doc.save(`Protokoll_${v('name') || 'Patient'}.pdf`);
+    }
+</script>
+
+</body>
+</html>
